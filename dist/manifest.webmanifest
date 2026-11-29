@@ -1,0 +1,18 @@
+{
+  "name": "DominaEdu — Reforço Escolar & CPM-PE",
+  "short_name": "DominaEdu",
+  "description": "Rotina escolar do 1º ao 9º ano, Tabuada Kumon, Preparatório CPM-PE, Catecismo, Leitura e Tutor IA.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#2563eb",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

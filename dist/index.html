@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>DominaEdu — Reforço Escolar &amp; Foco CPM-PE</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <img src="./icon.svg" alt="DominaEdu" />
+        <div>
+          <h1>DominaEdu</h1>
+          <small>1º ao 9º ano • Foco CPM-PE</small>
+        </div>
+      </div>
+      <button class="nav-btn active" data-view="rotina">📅 Hoje &amp; Rotina</button>
+      <button class="nav-btn" data-view="trilhas">📚 Trilhas 1º–9º Ano</button>
+      <button class="nav-btn" data-view="tabuada">✖️ Tabuada (Kumon)</button>
+      <button class="nav-btn" data-view="cpm">🎖️ Foco CPM-PE</button>
+      <button class="nav-btn" data-view="catecismo">✝️ Ensino Religioso</button>
+      <button class="nav-btn" data-view="biblioteca">📖 Biblioteca &amp; Vídeos</button>
+      <button class="nav-btn" data-view="tutor">🤖 Tutor IA (Gemini)</button>
+      <button class="nav-btn" data-view="responsavel">🔐 Modo Responsável</button>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="student-pill">
+          <strong id="headerStudentName">Aluna • 4º Ano</strong>
+          <span class="badge-rank" id="headerRank">🌱 Aprendiz Escolar</span>
+        </div>
+        <div class="metrics-bar">
+          <span class="metric-chip xp" id="headerXp">⭐ 0 XP</span>
+          <span class="metric-chip streak" id="headerStreak">🔥 1 dia</span>
+          <button class="metric-chip timer" id="headerTimerBtn" title="Clique para iniciar ou pausar o cronômetro">⏱️ 00:00</button>
+        </div>
+      </header>
+
+      <main class="content" id="appContent"></main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Menu mobile">
+    <button class="active" data-view="rotina"><span>📅</span>Hoje</button>
+    <button data-view="trilhas"><span>📚</span>Trilhas</button>
+    <button data-view="tabuada"><span>✖️</span>Tabuada</button>
+    <button data-view="cpm"><span>🎖️</span>CPM</button>
+    <button data-view="catecismo"><span>✝️</span>Fé</button>
+    <button data-view="biblioteca"><span>📖</span>Acervo</button>
+    <button data-view="tutor"><span>🤖</span>IA</button>
+  </nav>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/math-generator.js"></script>
+  <script src="./js/curriculum-data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
