@@ -1,6 +1,8 @@
-// DominaEdu — Base curricular embarcada (1º ao 9º ano + Anexo A CPM-PE + Catecismo + Leitura + Vídeos)
+// DominaEdu — Base curricular embarcada (1º ao 9º ano + Revisão de Anos Anteriores + CPM-PE + Catecismo + Biblioteca)
 (function (root) {
   'use strict';
+
+  const AVATARS = ['🎒', '🦉', '🚀', '🌟', '🦊', '🦁', '📘', '🎓'];
 
   const RANKS = [
     { name: 'Aprendiz Escolar', minXp: 0, badge: '🌱' },
@@ -11,19 +13,18 @@
   ];
 
   const DEFAULT_ROUTINE = [
-    { id: 'r1', time: '14:00', duration: 15, subject: 'Tabuada (Kumon)', focus: '1 folha cronometrada + revisão dos erros', done: false },
+    { id: 'r1', time: '14:00', duration: 15, subject: 'Arena da Tabuada', focus: '1 folha de cálculo rápido + revisão dos erros', done: false },
     { id: 'r2', time: '14:20', duration: 25, subject: 'Matemática', focus: 'Micro-habilidade do nível atual (meta 80+)', done: false },
     { id: 'r3', time: '14:50', duration: 25, subject: 'Português', focus: 'Leitura, gramática e interpretação padrão CPM-PE', done: false },
     { id: 'r4', time: '15:20', duration: 15, subject: 'Ensino Religioso', focus: '1 lição do Compêndio do Catecismo + oração', done: false },
     { id: 'r5', time: '15:40', duration: 20, subject: 'Leitura / Ciências & Humanas', focus: '1 capítulo da Biblioteca ou trilha do dia', done: false }
   ];
 
-  // Estrutura progressiva do 1º ao 9º ano (desbloqueada por nível/domínio)
   const GRADES_CATALOG = [
     { grade: 1, stage: 'Fundamental I', label: '1º Ano', subjects: ['Português', 'Matemática', 'Ciências', 'História', 'Geografia', 'Ensino Religioso'] },
     { grade: 2, stage: 'Fundamental I', label: '2º Ano', subjects: ['Português', 'Matemática', 'Ciências', 'História', 'Geografia', 'Ensino Religioso'] },
     { grade: 3, stage: 'Fundamental I', label: '3º Ano', subjects: ['Português', 'Matemática', 'Ciências', 'História', 'Geografia', 'Ensino Religioso'] },
-    { grade: 4, stage: 'Fundamental I', label: '4º Ano (Atual)', subjects: ['Português', 'Matemática', 'Ciências', 'História', 'Geografia', 'Inglês', 'Ensino Religioso'] },
+    { grade: 4, stage: 'Fundamental I', label: '4º Ano', subjects: ['Português', 'Matemática', 'Ciências', 'História', 'Geografia', 'Inglês', 'Ensino Religioso'] },
     { grade: 5, stage: 'Fundamental I', label: '5º Ano (Base CPM)', subjects: ['Português', 'Matemática', 'Ciências', 'História', 'Geografia', 'Inglês', 'Ensino Religioso'] },
     { grade: 6, stage: 'Fundamental II', label: '6º Ano', subjects: ['Português', 'Matemática', 'Ciências', 'História', 'Geografia', 'Inglês', 'Ensino Religioso'] },
     { grade: 7, stage: 'Fundamental II', label: '7º Ano', subjects: ['Português', 'Matemática', 'Ciências', 'História', 'Geografia', 'Inglês', 'Ensino Religioso'] },
@@ -32,6 +33,51 @@
   ];
 
   const SKILLS = [
+    // Revisão Fundamental I (1º, 2º e 3º anos — sempre livres para revisão!)
+    {
+      id: 'mat-1-soma', grade: 1, subject: 'Matemática', track: 'ef_bncc', code: 'M1.1',
+      title: 'Contagem e Adição Simples',
+      summary: 'Somar quantidades pequenas e resolver probleminhas do dia a dia.',
+      example: 'Se você tem 7 lápis e ganha 5, conte adiante: 8, 9, 10, 11, 12. Logo, 7 + 5 = 12.',
+      unlockAfter: null, parametric: true
+    },
+    {
+      id: 'pt-1-silabas', grade: 1, subject: 'Português', track: 'ef_bncc', code: 'P1.1',
+      title: 'Sílabas, Vogais e Leitura de Palavras',
+      summary: 'Separar sílabas e reconhecer sons das letras na formação de palavras.',
+      example: 'A palavra ES-CO-LA tem 3 sílabas e começa com a vogal E.',
+      unlockAfter: null, parametric: false
+    },
+    {
+      id: 'mat-2-sub', grade: 2, subject: 'Matemática', track: 'ef_bncc', code: 'M2.1',
+      title: 'Subtração e Dezenas',
+      summary: 'Tirar quantidades, completar dezenas e conferir o resultado.',
+      example: 'Para calcular 42 − 15, faça 42 − 10 = 32 e depois 32 − 5 = 27.',
+      unlockAfter: null, parametric: true
+    },
+    {
+      id: 'pt-2-frases', grade: 2, subject: 'Português', track: 'ef_bncc', code: 'P2.1',
+      title: 'Frases, Pontuação Básica e Sinônimos',
+      summary: 'Ponto final, interrogação, exclamação e palavras com sentido parecido.',
+      example: '"Alegre" e "feliz" são sinônimos porque têm sentido parecido.',
+      unlockAfter: null, parametric: false
+    },
+    {
+      id: 'mat-3-mult', grade: 3, subject: 'Matemática', track: 'ef_bncc', code: 'M3.1',
+      title: 'Multiplicação e Organização Retangular',
+      summary: 'Ideia de parcelas iguais, dobro, triplo e base da tabuada.',
+      example: '4 fileiras com 6 cadeiras cada correspondem a 4 × 6 = 24 cadeiras.',
+      unlockAfter: null, parametric: true
+    },
+    {
+      id: 'pt-3-ortog', grade: 3, subject: 'Português', track: 'ef_bncc', code: 'P3.1',
+      title: 'Ortografia (M antes de P e B, R/RR, S/SS)',
+      summary: 'Regras práticas para escrever corretamente sem errar na redação.',
+      example: 'Antes de P e B usamos sempre M: caMpo, boMba, teMpo.',
+      unlockAfter: null, parametric: false
+    },
+
+    // 4º Ano
     {
       id: 'mat-4-num', grade: 4, subject: 'Matemática', track: 'ef_bncc', code: 'M4.1',
       title: 'Sistema de Numeração Decimal',
@@ -54,20 +100,6 @@
       unlockAfter: 'mat-4-op', parametric: true
     },
     {
-      id: 'mat-5-mmc', grade: 5, subject: 'Matemática', track: 'cpm_pe_6', code: 'CPM-M1',
-      title: 'Múltiplos, Divisores, Primos, MMC e MDC',
-      summary: 'Tópico clássico do Anexo A do CPM-PE (6º ano).',
-      example: 'O MMC(4, 6) é o menor múltiplo comum diferente de zero: múltiplos de 4 (4,8,12...) e de 6 (6,12...) → 12.',
-      unlockAfter: 'mat-4-frac', parametric: true
-    },
-    {
-      id: 'mat-5-porc', grade: 5, subject: 'Matemática', track: 'cpm_pe_6', code: 'CPM-M2',
-      title: 'Porcentagem, Medidas e Geometria',
-      summary: 'Situações-problema de porcentagem, área, perímetro e simetria.',
-      example: '25% de 80 é igual a um quarto de 80: 80 ÷ 4 = 20.',
-      unlockAfter: 'mat-5-mmc', parametric: true
-    },
-    {
       id: 'pt-4-leitura', grade: 4, subject: 'Português', track: 'ef_bncc', code: 'P4.1',
       title: 'Leitura: Tema, Ideia Principal e Implícitos',
       summary: 'Compreensão de textos, gêneros e informações explícitas e implícitas.',
@@ -78,15 +110,8 @@
       id: 'pt-4-gram', grade: 4, subject: 'Português', track: 'ef_bncc', code: 'P4.2',
       title: 'Tonicidade, Ortografia e Pontuação',
       summary: 'Oxítonas, paroxítonas, proparoxítonas e efeitos de sentido da pontuação.',
-      example: 'Toda palavra proparoxítona (sílaba tônica na antepenúltima) é acentuada: lá-pi-s? Não (paroxítona). Má-gi-co? Sim!',
+      example: 'Toda palavra proparoxítona (sílaba tônica na antepenúltima) é acentuada: má-gi-co, ár-vo-re, lâmpada.',
       unlockAfter: 'pt-4-leitura', parametric: false
-    },
-    {
-      id: 'pt-5-cpm-sentido', grade: 5, subject: 'Português', track: 'cpm_pe_6', code: 'CPM-P1',
-      title: 'Relações de Sentido, Humor e Conectivos',
-      summary: 'Causa e efeito, oposição, finalidade, ironia e linguagem figurada (Anexo A).',
-      example: 'Palavras como "mas", "porém" e "contudo" indicam ideia de oposição entre frases.',
-      unlockAfter: 'pt-4-gram', parametric: false
     },
     {
       id: 'cie-4-base', grade: 4, subject: 'Ciências', track: 'ef_bncc', code: 'C4.1',
@@ -108,11 +133,42 @@
       summary: 'Região Nordeste, Caatinga, legenda e orientação nos mapas.',
       example: 'Petrolina fica no Sertão de Pernambuco, no bioma da Caatinga, banhada pelo Rio São Francisco.',
       unlockAfter: null, parametric: false
+    },
+
+    // 5º Ano (Base CPM-PE)
+    {
+      id: 'mat-5-mmc', grade: 5, subject: 'Matemática', track: 'cpm_pe_6', code: 'CPM-M1',
+      title: 'Múltiplos, Divisores, Primos, MMC e MDC',
+      summary: 'Tópico clássico do Anexo A do CPM-PE (6º ano).',
+      example: 'O MMC(4, 6) é o menor múltiplo comum diferente de zero: múltiplos de 4 (4,8,12...) e de 6 (6,12...) → 12.',
+      unlockAfter: 'mat-4-frac', parametric: true
+    },
+    {
+      id: 'mat-5-porc', grade: 5, subject: 'Matemática', track: 'cpm_pe_6', code: 'CPM-M2',
+      title: 'Porcentagem, Medidas e Geometria',
+      summary: 'Situações-problema de porcentagem, área, perímetro e simetria.',
+      example: '25% de 80 é igual a um quarto de 80: 80 ÷ 4 = 20.',
+      unlockAfter: 'mat-5-mmc', parametric: true
+    },
+    {
+      id: 'pt-5-cpm-sentido', grade: 5, subject: 'Português', track: 'cpm_pe_6', code: 'CPM-P1',
+      title: 'Relações de Sentido, Humor e Conectivos',
+      summary: 'Causa e efeito, oposição, finalidade, ironia e linguagem figurada (Anexo A).',
+      example: 'Palavras como "mas", "porém" e "contudo" indicam ideia de oposição entre frases.',
+      unlockAfter: 'pt-4-gram', parametric: false
     }
   ];
 
-  // Questões estáticas por habilidade (Português, Ciências, História, Geografia e CPM-PE)
   const STATIC_QUESTIONS = {
+    'pt-1-silabas': [
+      { stem: 'Quantas sílabas tem a palavra CA-DER-NO?', options: ['2 sílabas', '3 sílabas', '4 sílabas', '5 sílabas'], correctIndex: 1, explanation: 'CA-DER-NO se divide em 3 sílabas.' }
+    ],
+    'pt-2-frases': [
+      { stem: 'Qual sinal usamos no final de uma pergunta como "Você já estudou hoje__"?', options: ['Ponto final (.)', 'Ponto de interrogação (?)', 'Vírgula (,)', 'Dois pontos (:)'], correctIndex: 1, explanation: 'Frases interrogativas (perguntas) terminam com ponto de interrogação (?).' }
+    ],
+    'pt-3-ortog': [
+      { stem: 'Qual palavra está escrita CORRETAMENTE segundo a regra do M antes de P e B?', options: ['canpo', 'bonba', 'também', 'tenpo'], correctIndex: 2, explanation: 'Antes de P e B usamos sempre a letra M: taMbém, caMpo, boMba, teMpo.' }
+    ],
     'pt-4-leitura': [
       {
         stem: 'Leia: "Apesar da chuva forte naquela manhã, Clara vestiu sua capa amarela e chegou pontualmente à escola para a feira de ciências." Qual informação está EXPLÍCITA na frase?',
@@ -143,7 +199,7 @@
     ],
     'pt-5-cpm-sentido': [
       {
-        stem: 'Na frase "Estudou todos os dias com calma, portanto conseguiu uma excelente nota no simulado", a palavra destacada "portanto" indica ideia de:',
+        stem: 'Na frase "Estudou todos os dias com calma, portanto conseguiu uma excelente nota no simulado", a palavra "portanto" indica ideia de:',
         options: ['Oposição', 'Conclusão', 'Tempo', 'Alternância'],
         correctIndex: 1,
         explanation: '"Portanto" é um conectivo de conclusão (mostra o resultado lógico de ter estudado todos os dias).'
@@ -181,7 +237,6 @@
     ]
   };
 
-  // Anexo A completo do CPM-PE 6º Ano (Portaria PMPE 2026 / Edital 2027)
   const CPM_ANEXO_A_6ANO = {
     portugues: [
       'Finalidade e gêneros textuais em múltiplos suportes e material gráfico',
@@ -209,7 +264,6 @@
     ]
   };
 
-  // Banco para o Simulado Oficial CPM-PE (10 PT + 10 MAT com 5 alternativas A-E, padrão IAUPE)
   const CPM_SIMULADO_PT = [
     { stem: 'Leia o trecho: "Mesmo cansado após o treino, Lucas revisou a tabuada antes de dormir porque sonhava em vestir a farda do Colégio Militar." A palavra "porque" estabelece relação de:', options: ['Oposição', 'Causa / explicação', 'Alternância', 'Comparação', 'Finalidade'], correctIndex: 1, explanation: '"Porque" introduz o motivo (causa) de Lucas revisar a tabuada.' },
     { stem: 'Assinale a alternativa em que TODAS as palavras são acentuadas por serem proparoxítonas:', options: ['saúde, baú, saída', 'lâmpada, matemática, público', 'café, sofá, você', 'lápis, fácil, táxi', 'chapéu, herói, anéis'], correctIndex: 1, explanation: 'Lâm-pa-da, ma-te-má-ti-ca e pú-bli-co têm a antepenúltima sílaba tônica.' },
@@ -236,7 +290,6 @@
     { stem: 'Um prisma retangular (caixa) mede 4 cm de comprimento, 3 cm de largura e 2 cm de altura. Qual é o seu volume?', options: ['9 cm³', '12 cm³', '18 cm³', '24 cm³', '36 cm³'], correctIndex: 3, explanation: 'Volume do paralelepípedo = 4 × 3 × 2 = 24 cm³.' }
   ];
 
-  // Ensino Religioso — baseado no Compêndio do Catecismo da Igreja Católica (Vatican.va)
   const CATECHISM_LESSONS = [
     {
       id: 'cat-01', part: 'Parte I — Profissão da Fé', num: 1,
@@ -272,7 +325,6 @@
     }
   ];
 
-  // Acervo inicial de leitura (Domínio Público + HQ Educativa autoral para interpretação)
   const LIBRARY_ITEMS = [
     {
       id: 'lib-01', type: 'Fábula', title: 'A Cigarra e a Formiga', author: 'Esopo (Domínio Público)', grade: '1º ao 5º ano',
@@ -305,12 +357,12 @@
     }
   ];
 
-  // Sala de Vídeo curada (o responsável pode adicionar qualquer vídeo do YouTube pelo Modo Responsável)
   const DEFAULT_VIDEOS = [
-    { id: 'vid-1', title: 'Como montar sua curadoria de vídeos no DominaEdu', subject: 'Guia', grade: 4, youtubeId: '', note: 'Abra o Modo Responsável (PIN 1234) para colar qualquer link do YouTube de Matemática, Português ou Catecismo e assistir aqui dentro sem distrações.' }
+    { id: 'vid-1', title: 'Como montar sua curadoria de vídeos no DominaEdu', subject: 'Guia', grade: 4, youtubeId: '', note: 'Abra o Painel do Responsável (PIN 1234) para colar qualquer link do YouTube de Matemática, Português ou Catecismo e assistir aqui dentro sem distrações.' }
   ];
 
   root.DominaData = {
+    AVATARS,
     RANKS,
     DEFAULT_ROUTINE,
     GRADES_CATALOG,

@@ -1,4 +1,4 @@
-// DominaEdu — Motor Paramétrico de Matemática + Arena da Tabuada (estilo Kumon)
+// DominaEdu — Motor Paramétrico de Matemática + Arena da Tabuada (Cálculo Rápido)
 (function (root) {
   'use strict';
 
@@ -38,7 +38,7 @@
     };
   }
 
-  // Gera uma folha Kumon de Tabuada (10 questões focadas na operação/tabuada escolhida)
+  // Gera uma folha de Cálculo Rápido da Arena da Tabuada (10 contas)
   function generateTabuadaSheet(operation = 'mul', tableNumber = 7, count = 10) {
     const items = [];
     const baseNums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -85,6 +85,39 @@
 
   // Gera questões paramétricas infinitas por habilidade de Matemática (1º ao 9º + CPM-PE)
   function generateSkillQuestion(skillId) {
+    if (skillId === 'mat-1-soma') {
+      const a = randInt(3, 12), b = randInt(2, 9);
+      const ans = a + b;
+      const { options, correctIndex } = makeNumericOptions(ans, 5, 4);
+      return {
+        stem: `Maria tinha ${a} figurinhas e ganhou mais ${b}. Com quantas figurinhas ela ficou?`,
+        options, correctIndex,
+        explanation: `Juntando as figurinhas: ${a} + ${b} = ${ans}.`
+      };
+    }
+
+    if (skillId === 'mat-2-sub') {
+      const a = randInt(25, 68), b = randInt(6, 22);
+      const ans = a - b;
+      const { options, correctIndex } = makeNumericOptions(ans, 8, 4);
+      return {
+        stem: `Havia ${a} pássaros no parque e ${b} voaram. Quantos pássaros ficaram?`,
+        options, correctIndex,
+        explanation: `Subtraindo os que voaram: ${a} − ${b} = ${ans}.`
+      };
+    }
+
+    if (skillId === 'mat-3-mult') {
+      const a = randInt(3, 9), b = randInt(4, 9);
+      const ans = a * b;
+      const { options, correctIndex } = makeNumericOptions(ans, 10, 4);
+      return {
+        stem: `Em uma sala há ${a} fileiras com ${b} carteiras cada. Quantas carteiras há no total?`,
+        options, correctIndex,
+        explanation: `Multiplicamos ${a} × ${b} = ${ans} carteiras.`
+      };
+    }
+
     if (skillId === 'mat-4-num') {
       const m = randInt(2, 9), c = randInt(1, 9), d = randInt(1, 9), u = randInt(1, 9);
       const num = m * 1000 + c * 100 + d * 10 + u;
@@ -92,8 +125,7 @@
       const { options, correctIndex } = makeNumericOptions(ans, 300, 4);
       return {
         stem: `No número ${num.toLocaleString('pt-BR')}, qual é o valor posicional do algarismo ${c}?`,
-        options,
-        correctIndex,
+        options, correctIndex,
         explanation: `O algarismo ${c} está na casa das centenas, portanto seu valor posicional é ${c} × 100 = ${ans}.`
       };
     }
@@ -106,8 +138,7 @@
       const { options, correctIndex } = makeNumericOptions(ans, 18, 4);
       return {
         stem: `Uma escola comprou ${caixas} caixas com ${lapis} lápis cada e ganhou mais ${extra} lápis avulsos. Quantos lápis há ao todo?`,
-        options,
-        correctIndex,
+        options, correctIndex,
         explanation: `Primeiro multiplicamos ${caixas} × ${lapis} = ${caixas * lapis}. Depois somamos os ${extra} lápis avulsos: ${caixas * lapis} + ${extra} = ${ans}.`
       };
     }
@@ -120,8 +151,7 @@
       const { options, correctIndex } = makeNumericOptions(ans, 10, 4);
       return {
         stem: `Em uma biblioteca escolar há ${total} livros. Se ${numer}/${denom} desses livros são de aventuras, quantos livros são de aventuras?`,
-        options,
-        correctIndex,
+        options, correctIndex,
         explanation: `Dividimos o total pelo denominador: ${total} ÷ ${denom} = ${total / denom}. Depois multiplicamos pelo numerador: ${total / denom} × ${numer} = ${ans}.`
       };
     }
@@ -134,8 +164,7 @@
       const { options, correctIndex } = makeNumericOptions(ans, 16, 4);
       return {
         stem: `No pátio do colégio, um sinal toca a cada ${aVal} minutos e outro a cada ${b} minutos. Se tocaram juntos às 8h, depois de quantos minutos tocarão juntos novamente?`,
-        options,
-        correctIndex,
+        options, correctIndex,
         explanation: `Basta calcular o Mínimo Múltiplo Comum: MMC(${aVal}, ${b}) = ${ans} minutos.`
       };
     }
@@ -153,15 +182,13 @@
       };
     }
 
-    // Fallback geral (1º ao 9º ano)
     const x = randInt(6, 19);
     const y = randInt(3, 12);
     const ans = x * y;
     const { options, correctIndex } = makeNumericOptions(ans, 14, 4);
     return {
       stem: `Calcule o produto: ${x} × ${y} = ?`,
-      options,
-      correctIndex,
+      options, correctIndex,
       explanation: `Multiplicando ${x} por ${y}, encontramos ${ans}.`
     };
   }

@@ -72,7 +72,7 @@ create table if not exists public.questions (
   created_at timestamptz not null default now()
 );
 
--- 6. Sessões da Arena da Tabuada (Kumon)
+-- 6. Sessões da Arena da Tabuada (Cálculo Rápido)
 create table if not exists public.tabuada_sessions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,

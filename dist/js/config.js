@@ -4,11 +4,11 @@
 
 window.DOMINA_CONFIG = {
   APP_NAME: 'DominaEdu',
-  APP_VERSION: '1.0.0',
-  // Preencha com os dados da sua nova conta Supabase quando ativar a nuvem:
-  SUPABASE_URL: '',
+  APP_VERSION: '2.1.0',
+  // URL do seu projeto Supabase já preenchida:
+  SUPABASE_URL: 'https://ktdzlgjpbxupkssaxexc.supabase.co',
+  // Cole aqui a sua "anon / publishable key" (Supabase → Project Settings → API):
   SUPABASE_ANON_KEY: '',
-  // Endpoint da Edge Function (preenchido automaticamente quando SUPABASE_URL existir):
   get TUTOR_ENDPOINT() {
     return this.SUPABASE_URL ? `${this.SUPABASE_URL.replace(/\/$/, '')}/functions/v1/tutor-gemini` : '';
   },
