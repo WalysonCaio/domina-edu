@@ -3,59 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2563eb" />
-  <title>DominaEdu — Reforço Escolar &amp; Foco CPM-PE</title>
+  <meta name="theme-color" content="#0d1b36" />
+  <title>DominaEdu — Academia Padawan • Reforço Escolar &amp; CPM-PE</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- TELA DE LOGIN INICIAL (Estilo Jornada do Caçador — Responsável ou Aluno Padawan) -->
+  <section class="loginGate" id="loginGate" aria-label="Acesso ao DominaEdu">
+    <div class="loginShell">
+      <div class="loginHeroArt">
+        <div class="jediEmblem">⚔️</div>
+        <h1>DominaEdu<br />Academia Padawan</h1>
+        <div class="saberDivider"></div>
+        <p>Treinamento diário do 1º ao 9º ano e preparação rumo ao <strong>Colégio da Polícia Militar (CPM-PE)</strong>.</p>
+        <ul class="heroBullets">
+          <li>✨ Evolua de <strong>Iniciado</strong> a <strong>Mestre Jedi CPM</strong></li>
+          <li>📅 Rotina com horário por disciplina e revisão livre de anos anteriores</li>
+          <li>✖️ Arena da Tabuada, Simulado IAUPE, Catecismo, Leitura e Tutor IA</li>
+        </ul>
+      </div>
+      <div class="loginFormPane" id="loginFormRoot"></div>
+    </div>
+  </section>
+
+  <!-- APP PRINCIPAL -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-  <div class="app-shell">
+  <div class="app-shell" id="appShell" hidden>
     <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
       <div class="brand">
         <div class="brand-left">
           <img src="./icon.svg" alt="DominaEdu" />
           <div>
             <h1>DominaEdu</h1>
-            <small>1º ao 9º ano • Foco CPM-PE</small>
+            <small>Academia Padawan • CPM-PE</small>
           </div>
         </div>
         <button class="menu-toggle" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
       </div>
 
-      <div class="nav-section">Estudos</div>
-      <button class="nav-btn active" data-view="rotina">📅 Hoje &amp; Rotina</button>
-      <button class="nav-btn" data-view="trilhas">📚 Trilhas 1º–9º Ano</button>
-      <button class="nav-btn" data-view="tabuada">✖️ Arena da Tabuada</button>
-      <button class="nav-btn" data-view="cpm">🎖️ Foco CPM-PE</button>
+      <div class="nav-section">Treinamento</div>
+      <button class="nav-btn active" data-view="rotina">📅 Missões &amp; Rotina</button>
+      <button class="nav-btn" data-view="trilhas">📚 Holocron 1º–9º Ano</button>
+      <button class="nav-btn" data-view="tabuada">⚔️ Arena da Tabuada</button>
+      <button class="nav-btn" data-view="cpm">🎖️ Conselho CPM-PE</button>
       <button class="nav-btn" data-view="catecismo">✝️ Ensino Religioso</button>
       <button class="nav-btn" data-view="biblioteca">📖 Biblioteca &amp; Vídeos</button>
-      <button class="nav-btn" data-view="tutor">🤖 Tutor IA (Gemini)</button>
+      <button class="nav-btn" data-view="tutor">🤖 Mestre Tutor IA</button>
 
-      <div class="nav-section">Família &amp; Conta</div>
-      <button class="nav-btn" data-view="perfil">🎓 Perfil do Aluno</button>
-      <button class="nav-btn" data-view="perfis">👨‍👩‍👧 Trocar Perfil</button>
-      <button class="nav-btn" data-view="responsavel">🔐 Painel do Responsável</button>
-      <button class="nav-btn" data-view="conta">☁️ Conta / Nuvem</button>
+      <div class="nav-section">Perfil &amp; Família</div>
+      <button class="nav-btn" data-view="perfil">🌟 Perfil Padawan</button>
+      <button class="nav-btn" data-view="responsavel" id="navGuardianBtn">🛡️ Painel do Responsável</button>
+      <button class="nav-btn" id="btnSwitchAccount">🔄 Trocar Usuário / Sair</button>
     </aside>
 
     <div class="main">
       <header class="topbar">
         <div class="student-pill">
           <button class="menu-toggle" id="btnOpenDrawer" aria-label="Abrir menu">☰</button>
-          <button class="student-switch-btn" id="headerSwitchBtn" title="Clique para ver ou trocar de perfil">
-            <span id="headerAvatar">🎒</span>
-            <span id="headerStudentName">Estudante • 4º Ano</span>
+          <button class="student-switch-btn" id="headerProfileBtn" title="Abrir Perfil Padawan">
+            <span id="headerAvatarWrap"></span>
+            <span id="headerStudentName">Padawan • 4º Ano</span>
           </button>
-          <span class="badge-rank" id="headerRank">🌱 Aprendiz Escolar</span>
+          <span class="badge-rank" id="headerRank">✨ Iniciado Jedi</span>
         </div>
         <div class="metrics-bar">
-          <button class="badge-cloud" id="headerCloudBtn">🟡 Local</button>
-          <span class="metric-chip xp" id="headerXp">⭐ 0 XP</span>
-          <span class="metric-chip streak" id="headerStreak">🔥 1 dia</span>
-          <button class="metric-chip timer" id="headerTimerBtn" title="Clique para iniciar ou pausar o cronômetro">⏱️ 00:00</button>
+          <button class="metric-chip btn-chip" id="btnThemeToggle" title="Alternar Tema Claro / Galáxia">🌌 Galáxia</button>
+          <span class="metric-chip" id="headerXp">⭐ 0 XP</span>
+          <span class="metric-chip" id="headerStreak">🔥 1d</span>
+          <button class="metric-chip timer" id="headerTimerBtn" title="Iniciar/Pausar Cronômetro">⏱️ 00:00</button>
         </div>
       </header>
 
@@ -63,13 +81,12 @@
     </div>
   </div>
 
-  <nav class="bottom-nav" aria-label="Menu mobile">
+  <nav class="bottom-nav" id="bottomNav" aria-label="Menu mobile" hidden>
     <button class="active" data-view="rotina"><span>📅</span>Hoje</button>
     <button data-view="trilhas"><span>📚</span>Trilhas</button>
-    <button data-view="tabuada"><span>✖️</span>Tabuada</button>
+    <button data-view="tabuada"><span>⚔️</span>Tabuada</button>
     <button data-view="cpm"><span>🎖️</span>CPM</button>
-    <button data-view="perfil"><span>🎓</span>Perfil</button>
-    <button data-view="responsavel"><span>🔐</span>Pais</button>
+    <button data-view="perfil"><span>🌟</span>Perfil</button>
   </nav>
 
   <script src="./js/config.js"></script>

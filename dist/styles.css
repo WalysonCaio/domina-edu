@@ -1,18 +1,35 @@
+/* DominaEdu — Tema Academia Jedi / Padawan (Claro Academia + Escuro Galáxia) */
 :root {
-  --bg: #f4f7fb;
+  --bg: #f1f5fb;
   --surface: #ffffff;
-  --surface-soft: #eef4ff;
+  --surface-soft: #eaf2ff;
   --primary: #2563eb;
   --primary-dark: #1d4ed8;
+  --saber-cyan: #0ea5e9;
+  --saber-glow: rgba(14, 165, 233, 0.35);
   --success: #10b981;
   --warning: #f59e0b;
   --danger: #ef4444;
   --purple: #7c3aed;
   --text: #0f172a;
   --muted: #475569;
-  --border: #dbe4f0;
+  --border: #d8e3f2;
   --radius: 16px;
-  --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+}
+
+body.galaxyTheme {
+  --bg: #070d1a;
+  --surface: #0f192d;
+  --surface-soft: #172542;
+  --primary: #38bdf8;
+  --primary-dark: #0ea5e9;
+  --saber-cyan: #38bdf8;
+  --saber-glow: rgba(56, 189, 248, 0.55);
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #233659;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }
 
 * { box-sizing: border-box; }
@@ -26,13 +43,142 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.app-shell {
-  display: grid;
-  grid-template-columns: 260px 1fr;
+/* ==================== LOGIN GATE (Estilo Jornada do Caçador + Star Wars) ==================== */
+.loginGate {
   min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.22), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.22), transparent 45%),
+    linear-gradient(135deg, #060b16 0%, #0d1b36 55%, #091326 100%);
+  color: #f8fafc;
+}
+.loginGate[hidden] { display: none !important; }
+
+.loginShell {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: rgba(15, 25, 45, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
-/* Sidebar Desktop + Mobile Drawer */
+.loginHeroArt {
+  padding: 36px 30px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.25), transparent 60%),
+    linear-gradient(160deg, #0b162c 0%, #11254a 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  border-right: 1px solid rgba(56, 189, 248, 0.18);
+}
+.jediEmblem {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+}
+.loginHeroArt h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.02em; }
+.loginHeroArt p { margin: 0; color: #cbd5e1; font-size: 0.96rem; }
+.saberDivider {
+  height: 4px;
+  width: 140px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #a855f7, #facc15);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+}
+.heroBullets {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+}
+
+.loginFormPane {
+  padding: 30px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.loginTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 5px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+.loginTabBtn {
+  border: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  background: transparent;
+  color: #cbd5e1;
+}
+.loginTabBtn.active {
+  background: linear-gradient(90deg, #2563eb, #0ea5e9);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+}
+.loginFormPane input {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #fff;
+}
+.loginFormPane input::placeholder { color: #94a3b8; }
+
+.padawanPickCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.padawanPickCard:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+/* ==================== APP SHELL ==================== */
+.app-shell {
+  display: grid;
+  grid-template-columns: 262px 1fr;
+  min-height: 100vh;
+}
+.app-shell[hidden] { display: none !important; }
+
 .sidebar {
   background: var(--surface);
   border-right: 1px solid var(--border);
@@ -51,7 +197,7 @@ html, body {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(15, 23, 42, 0.55);
   z-index: 35;
 }
 .drawer-backdrop.open { display: block; }
@@ -67,7 +213,7 @@ html, body {
 }
 .brand-left { display: flex; align-items: center; gap: 10px; }
 .brand img { width: 38px; height: 38px; }
-.brand h1 { font-size: 1.15rem; margin: 0; color: var(--primary-dark); }
+.brand h1 { font-size: 1.15rem; margin: 0; color: var(--primary); }
 .brand small { display: block; font-size: 0.74rem; color: var(--muted); }
 
 .nav-section {
@@ -93,17 +239,12 @@ html, body {
   color: var(--muted);
   cursor: pointer;
   text-align: left;
-  transition: background 0.15s, color 0.15s;
 }
-.nav-btn:hover { background: var(--surface-soft); color: var(--primary-dark); }
+.nav-btn:hover { background: var(--surface-soft); color: var(--primary); }
 .nav-btn.active { background: var(--primary); color: #fff; }
+body.galaxyTheme .nav-btn.active { color: #06101f; }
 
-/* Main area */
-.main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
+.main { display: flex; flex-direction: column; min-width: 0; }
 
 .topbar {
   background: var(--surface);
@@ -123,7 +264,7 @@ html, body {
   display: none;
   border: 1px solid var(--border);
   background: var(--surface-soft);
-  color: var(--primary-dark);
+  color: var(--primary);
   border-radius: 10px;
   padding: 7px 11px;
   font-size: 1.1rem;
@@ -131,12 +272,7 @@ html, body {
   cursor: pointer;
 }
 
-.student-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+.student-pill { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .student-switch-btn {
   display: inline-flex;
   align-items: center;
@@ -144,52 +280,63 @@ html, body {
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 5px 12px 5px 8px;
+  padding: 4px 12px 4px 6px;
   cursor: pointer;
   font-weight: 700;
   color: var(--text);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
-.student-switch-btn:hover { border-color: var(--primary); }
+
+.avatar-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(37, 99, 235, 0.14);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.avatar-circle.lg {
+  width: 82px;
+  height: 82px;
+  font-size: 2.3rem;
+  border: 3px solid #38bdf8;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+}
+.avatar-circle.md {
+  width: 48px;
+  height: 48px;
+  font-size: 1.5rem;
+  border: 2px solid rgba(56, 189, 248, 0.5);
+}
 
 .badge-rank {
-  background: #fef3c7;
-  color: #92400e;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-.badge-cloud {
+  background: rgba(250, 204, 21, 0.2);
+  color: #b45309;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.78rem;
-  font-weight: 700;
-  border: 1px solid var(--border);
-  background: #f8fafc;
-  color: var(--muted);
-  cursor: pointer;
+  font-weight: 800;
 }
-.badge-cloud.online { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+body.galaxyTheme .badge-rank { color: #fde047; }
 
-.metrics-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+.metrics-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .metric-chip {
   background: var(--surface-soft);
   border: 1px solid var(--border);
   padding: 6px 11px;
   border-radius: 999px;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   font-weight: 700;
   color: var(--text);
+  cursor: default;
 }
-.metric-chip.xp { background: #eff6ff; color: var(--primary-dark); }
-.metric-chip.streak { background: #fff7ed; color: #c2410c; }
-.metric-chip.timer { background: #ecfdf5; color: #065f46; cursor: pointer; }
+.metric-chip.btn-chip { cursor: pointer; }
+.metric-chip.timer { background: rgba(16, 185, 129, 0.14); color: #059669; cursor: pointer; }
+body.galaxyTheme .metric-chip.timer { color: #34d399; }
 
 .content {
   padding: 20px;
@@ -198,7 +345,6 @@ html, body {
   margin: 0 auto;
 }
 
-/* Grids & Cards */
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -214,9 +360,9 @@ html, body {
 .card h2, .card h3 { margin-top: 0; margin-bottom: 8px; }
 .muted { color: var(--muted); font-size: 0.9rem; }
 
-/* Profile Hero (inspired by Jornada do Caçador) */
+/* Profile Hero Jedi (inspirado no Jornada do Caçador) */
 .profile-hero {
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  background: linear-gradient(135deg, #0b162c 0%, #1d4ed8 60%, #0ea5e9 100%);
   color: #fff;
   border-radius: var(--radius);
   padding: 22px;
@@ -226,16 +372,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-}
-.profile-avatar-lg {
-  width: 68px;
-  height: 68px;
-  border-radius: 20px;
-  background: rgba(255,255,255,0.18);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.2rem;
+  box-shadow: 0 12px 30px rgba(29, 78, 216, 0.25);
 }
 .kpi-tile {
   background: var(--surface);
@@ -244,7 +381,7 @@ html, body {
   padding: 14px;
   text-align: center;
 }
-.kpi-tile strong { display: block; font-size: 1.5rem; color: var(--primary-dark); }
+.kpi-tile strong { display: block; font-size: 1.5rem; color: var(--primary); }
 .kpi-tile small { color: var(--muted); font-weight: 600; }
 
 .heatmap-row {
@@ -260,11 +397,26 @@ html, body {
   font-size: 0.8rem;
   font-weight: 700;
   border: 1px solid var(--border);
-  background: #f8fafc;
+  background: var(--surface-soft);
 }
-.heatmap-cell.hit { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
+.heatmap-cell.hit { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #059669; }
+body.galaxyTheme .heatmap-cell.hit { color: #34d399; }
 
-/* Buttons */
+/* Lightsaber XP Bar */
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #38bdf8, #22c55e);
+  box-shadow: 0 0 12px var(--saber-glow);
+  transition: width 0.25s ease;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -279,26 +431,14 @@ html, body {
   background: var(--primary);
   color: #fff;
 }
-.btn:hover { background: var(--primary-dark); }
-.btn.secondary { background: var(--surface-soft); color: var(--primary-dark); border: 1px solid var(--border); }
-.btn.success { background: var(--success); }
+body.galaxyTheme .btn { color: #06101f; }
+.btn:hover { filter: brightness(1.06); }
+.btn.secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+.btn.success { background: var(--success); color: #fff; }
 .btn.warning { background: var(--warning); color: #1f2937; }
-.btn.danger { background: var(--danger); }
+.btn.danger { background: var(--danger); color: #fff; }
 .btn.sm { padding: 6px 11px; font-size: 0.83rem; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.progress-bar {
-  width: 100%;
-  height: 10px;
-  background: #e2e8f0;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--success));
-  transition: width 0.25s ease;
-}
 
 .routine-item {
   display: flex;
@@ -309,10 +449,10 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 12px;
   margin-bottom: 10px;
-  background: #fafcff;
+  background: var(--surface-soft);
 }
-.routine-item.done { background: #ecfdf5; border-color: #a7f3d0; }
-.routine-time { font-weight: 800; color: var(--primary-dark); min-width: 60px; }
+.routine-item.done { background: rgba(16, 185, 129, 0.14); border-color: #10b981; }
+.routine-time { font-weight: 800; color: var(--primary); min-width: 58px; }
 
 .grade-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .grade-pill {
@@ -320,13 +460,14 @@ html, body {
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
+  color: var(--text);
   font-weight: 700;
   font-size: 0.84rem;
   cursor: pointer;
 }
 .grade-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-.grade-pill.review { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
-.grade-pill.review.active { background: var(--primary); color: #fff; }
+body.galaxyTheme .grade-pill.active { color: #06101f; }
+.grade-pill.review { border-color: var(--saber-cyan); }
 .grade-pill.locked { opacity: 0.55; }
 
 .skill-card {
@@ -339,18 +480,7 @@ html, body {
   justify-content: space-between;
   gap: 10px;
 }
-.skill-card.locked { opacity: 0.65; background: #f8fafc; }
-
-.profile-card-pick {
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  padding: 16px;
-  background: var(--surface);
-  cursor: pointer;
-  transition: border-color 0.15s, transform 0.15s;
-}
-.profile-card-pick:hover { border-color: var(--primary); transform: translateY(-2px); }
-.profile-card-pick.active { border-color: var(--primary); background: var(--surface-soft); }
+.skill-card.locked { opacity: 0.6; }
 
 .option-btn {
   display: block;
@@ -360,24 +490,20 @@ html, body {
   margin-bottom: 8px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
 }
 .option-btn:hover { border-color: var(--primary); background: var(--surface-soft); }
-.option-btn.selected { border-color: var(--primary); background: #dbeafe; }
-.option-btn.correct { border-color: var(--success); background: #d1fae5; color: #065f46; }
-.option-btn.wrong { border-color: var(--danger); background: #fee2e2; color: #991b1b; }
+.option-btn.selected { border-color: var(--primary); background: var(--surface-soft); }
+.option-btn.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.18); }
+.option-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.18); }
 
-.feedback-box {
-  padding: 12px 14px;
-  border-radius: 12px;
-  margin-top: 10px;
-  font-size: 0.92rem;
-}
-.feedback-box.ok { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
-.feedback-box.err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+.feedback-box { padding: 12px 14px; border-radius: 12px; margin-top: 10px; font-size: 0.92rem; }
+.feedback-box.ok { background: rgba(16, 185, 129, 0.14); border: 1px solid #10b981; }
+.feedback-box.err { background: rgba(239, 68, 68, 0.14); border: 1px solid #ef4444; }
 
 input[type="text"], input[type="email"], input[type="number"], input[type="password"], input[type="time"], select, textarea {
   width: 100%;
@@ -386,21 +512,16 @@ input[type="text"], input[type="email"], input[type="number"], input[type="passw
   border: 1px solid var(--border);
   font-family: inherit;
   font-size: 0.95rem;
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
 }
 
-.video-frame {
-  position: relative;
-  width: 100%;
-  padding-top: 56.25%;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #0f172a;
-}
+.video-frame { position: relative; width: 100%; padding-top: 56.25%; border-radius: 14px; overflow: hidden; background: #000; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 .reader-page {
   background: #fffdf7;
+  color: #1e293b;
   border: 1px solid #fde68a;
   border-radius: 14px;
   padding: 20px;
@@ -409,7 +530,6 @@ input[type="text"], input[type="email"], input[type="number"], input[type="passw
   margin: 12px 0;
 }
 
-/* Mobile Bottom Nav */
 .bottom-nav {
   display: none;
   position: fixed;
@@ -438,17 +558,11 @@ input[type="text"], input[type="email"], input[type="number"], input[type="passw
 .bottom-nav button.active { color: var(--primary); }
 
 @media (max-width: 960px) {
+  .loginShell { grid-template-columns: 1fr; }
+  .loginHeroArt { padding: 24px 20px; border-right: 0; border-bottom: 1px solid rgba(56, 189, 248, 0.18); }
   .app-shell { grid-template-columns: 1fr; }
   .menu-toggle { display: inline-flex; align-items: center; }
-  .sidebar {
-    position: fixed;
-    left: -280px;
-    top: 0;
-    bottom: 0;
-    width: 268px;
-    transition: left 0.22s ease;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
-  }
+  .sidebar { position: fixed; left: -280px; top: 0; bottom: 0; width: 268px; transition: left 0.22s ease; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
   .sidebar.open { left: 0; }
   .bottom-nav { display: flex; }
   .content { padding: 14px 12px 86px; }
