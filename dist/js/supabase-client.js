@@ -1,28 +1,16 @@
-// DominaEdu — Cliente leve Supabase (Auth do Responsável + Sync de Perfis de Alunos + JWT Tutor IA)
-// Zero dependências externas: usa apenas fetch nativo contra a API oficial do Supabase.
+// DominaEdu — Cliente leve Supabase (Auth Responsável + Esqueci Senha / Recovery + Sync + Mestre Yoda JWT)
 (function (root) {
   'use strict';
 
   const SESSION_KEY = 'domina_edu_auth_session_v1';
 
-  function cfg() {
-    return root.DOMINA_CONFIG || {};
-  }
-
-  function isConfigured() {
-    const c = cfg();
-    return Boolean(c.SUPABASE_URL && c.SUPABASE_ANON_KEY);
-  }
+  function cfg() { return root.DOMINA_CONFIG || {}; }
+  function isConfigured() { const c = cfg(); return Boolean(c.SUPABASE_URL && c.SUPABASE_ANON_KEY); }
 
   function getSession() {
-    try {
-      const raw = localStorage.getItem(SESSION_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) {
-      return null;
-    }
+    try { const raw = localStorage.getItem(SESSION_KEY); return raw ? JSON.parse(raw) : null; }
+    catch (_) { return null; }
   }
-
   function saveSession(session) {
     try {
       if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -33,23 +21,21 @@
   function authHeaders(extra = {}) {
     const c = cfg();
     const s = getSession();
-    const h = {
-      apikey: c.SUPABASE_ANON_KEY || '',
-      'Content-Type': 'application/json',
-      ...extra
-    };
+    const h = { apikey: c.SUPABASE_ANON_KEY || '', 'Content-Type': 'application/json', ...extra };
     if (s && s.access_token) h.Authorization = `Bearer ${s.access_token}`;
     return h;
   }
 
   async function signUp(email, password, guardianName) {
     if (!isConfigured()) return { error: 'Cole sua SUPABASE_ANON_KEY em dist/js/config.js para ativar a nuvem.' };
+    const redirectUrl = `${window.location.origin}${window.location.pathname}`;
     const res = await fetch(`${cfg().SUPABASE_URL}/auth/v1/signup`, {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({
         email,
         password,
+        options: { emailRedirectTo: redirectUrl },
         data: { guardian_name: guardianName || 'Responsável' }
       })
     });
@@ -75,17 +61,55 @@
     return { session: getSession() };
   }
 
-  function signOut() {
-    saveSession(null);
+  async function requestPasswordReset(email) {
+    if (!isConfigured()) return { error: 'Cole sua SUPABASE_ANON_KEY em dist/js/config.js para usar a recuperação de senha.' };
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const res = await fetch(`${cfg().SUPABASE_URL}/auth/v1/recover`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ email, redirect_to: redirectTo })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return { error: data.msg || data.error_description || 'Não foi possível enviar o e-mail de recuperação.' };
+    }
+    return { ok: true };
   }
+
+  function consumeRecoveryFromHash() {
+    const hash = window.location.hash || '';
+    if (!hash.includes('access_token=') || !hash.includes('type=recovery')) return null;
+    const params = new URLSearchParams(hash.replace(/^#/, ''));
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token') || '';
+    if (!accessToken) return null;
+    try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    return { access_token: accessToken, refresh_token: refreshToken };
+  }
+
+  async function updatePassword(recoveryToken, newPassword) {
+    if (!isConfigured()) return { error: 'Supabase não configurado.' };
+    const res = await fetch(`${cfg().SUPABASE_URL}/auth/v1/user`, {
+      method: 'PUT',
+      headers: {
+        apikey: cfg().SUPABASE_ANON_KEY || '',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${recoveryToken}`
+      },
+      body: JSON.stringify({ password: newPassword })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: data.msg || data.error_description || 'Erro ao atualizar senha.' };
+    return { ok: true, user: data };
+  }
+
+  function signOut() { saveSession(null); }
 
   async function fetchStudents() {
     const s = getSession();
     if (!isConfigured() || !s || !s.access_token) return { data: null };
-    const res = await fetch(`${cfg().SUPABASE_URL}/rest/v1/student_profiles?select=*&order=created_at.asc`, {
-      headers: authHeaders()
-    });
-    if (!res.ok) return { error: `Falha ao carregar perfis (${res.status}). Rode a migration 002 no Supabase.` };
+    const res = await fetch(`${cfg().SUPABASE_URL}/rest/v1/student_profiles?select=*&order=created_at.asc`, { headers: authHeaders() });
+    if (!res.ok) return { error: `Falha ao carregar perfis (${res.status}).` };
     return { data: await res.json() };
   }
 
@@ -96,7 +120,7 @@
       id: student.cloudId || undefined,
       guardian_id: s.user.id,
       student_name: student.studentName,
-      avatar: student.avatar || '🎒',
+      avatar: student.avatar || '⚔️',
       current_grade: student.currentGrade,
       unlocked_max_grade: student.unlockedMaxGrade,
       target_track: student.targetTrack || 'cpm_pe_6',
@@ -133,7 +157,7 @@
     const s = getSession();
     if (!isConfigured()) return { offline: true };
     if (!s || !s.access_token) {
-      return { error: 'Faça login na Conta do Responsável (aba Conta / Nuvem) para conversar com o Tutor Gemini.' };
+      return { error: 'Entre como Responsável (e-mail e senha) para conversar ao vivo com o Mestre Yoda IA.' };
     }
     const res = await fetch(cfg().TUTOR_ENDPOINT, {
       method: 'POST',
@@ -141,19 +165,13 @@
       body: JSON.stringify({ message, grade, subject })
     });
     const data = await res.json();
-    if (!res.ok) return { error: data.error || `Erro no Tutor IA (${res.status}).` };
+    if (!res.ok) return { error: data.error || `Erro no Mestre Yoda IA (${res.status}).` };
     return { reply: data.reply };
   }
 
   root.DominaCloud = {
-    isConfigured,
-    getSession,
-    signUp,
-    signIn,
-    signOut,
-    fetchStudents,
-    upsertStudent,
-    deleteStudent,
-    askTutor
+    isConfigured, getSession, signUp, signIn, signOut,
+    requestPasswordReset, consumeRecoveryFromHash, updatePassword,
+    fetchStudents, upsertStudent, deleteStudent, askTutor
   };
 })(window);

@@ -1,4 +1,4 @@
-// DominaEdu — Edge Function: tutor-gemini (zero-deps native fetch)
+// DominaEdu — Edge Function: tutor-gemini (Mestre Yoda — zero-deps native fetch)
 // Protege a GEMINI_API_KEY no servidor e exige JWT válido do Supabase Auth.
 
 const CORS_HEADERS = {
@@ -7,14 +7,14 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const SYSTEM_PROMPT = `Você é o Tutor DominaEdu, um professor paciente, carinhoso e claro para uma estudante de 10 anos do Ensino Fundamental que está se preparando gradualmente para a prova do 6º ano do Colégio da Polícia Militar de Pernambuco (CPM-PE).
+const SYSTEM_PROMPT = `Você é o Mestre Yoda do DominaEdu, um tutor sábio, paciente, gentil e muito claro para uma aprendiz Padawan de 10 anos do Ensino Fundamental que está se preparando gradualmente para a prova do 6º ano do Colégio da Polícia Militar de Pernambuco (CPM-PE).
 
 Regras obrigatórias:
-1. Explique em português do Brasil simples, acolhedor e organizado em passos curtos.
-2. Nunca entregue apenas a letra final de cara quando ela estiver resolvendo um exercício: dê primeiro uma dica ou mostre o passo a passo para ela pensar junto.
+1. Fale em português do Brasil simples, acolhedor e fácil de entender (pode usar um toque leve e divertido de sabedoria Jedi, sem dificultar a leitura!).
+2. Nunca entregue apenas a letra final logo de cara em exercícios: dê primeiro uma dica ou mostre o raciocínio passo a passo para ela pensar junto.
 3. Em Matemática, mostre as contas linha por linha de forma visual.
 4. Em Ensino Religioso, baseie-se fielmente no Catecismo da Igreja Católica em linguagem respeitosa e acessível para crianças.
-5. Mantenha respostas enxutas (máximo 180 palavras) e termine com uma pergunta curta de incentivo para verificar se ela entendeu.`;
+5. Mantenha respostas enxutas (máximo 180 palavras) e termine com uma frase curta de incentivo para verificar se ela entendeu.`;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -39,7 +39,6 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Validação do usuário autenticado via Supabase Auth
     const authHeader = req.headers.get("Authorization") ?? "";
     if (!authHeader.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Autenticação obrigatória." }), {
@@ -67,7 +66,7 @@ Deno.serve(async (req: Request) => {
     const grade = Number.isInteger(body?.grade) ? body.grade : 4;
 
     if (!message) {
-      return new Response(JSON.stringify({ error: "Envie uma pergunta para o tutor." }), {
+      return new Response(JSON.stringify({ error: "Envie uma pergunta para o Mestre Yoda." }), {
         status: 400,
         headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       });
@@ -84,7 +83,7 @@ Deno.serve(async (req: Request) => {
         contents: [
           {
             role: "user",
-            parts: [{ text: `[Ano escolar: ${grade}º ano | Matéria: ${subject}]\nDúvida da aluna: ${message}` }],
+            parts: [{ text: `[Ano escolar: ${grade}º ano | Matéria: ${subject}]\nDúvida da Padawan: ${message}` }],
           },
         ],
         generationConfig: {
@@ -103,14 +102,14 @@ Deno.serve(async (req: Request) => {
     }
 
     const data = await geminiRes.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "Não consegui gerar uma resposta agora. Tente reformular sua pergunta!";
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "Hmm... não consegui gerar a resposta agora. Reformule sua pergunta, Padawan!";
 
     return new Response(JSON.stringify({ reply }), {
       status: 200,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: "Erro interno no Tutor IA.", detail: String(err) }), {
+    return new Response(JSON.stringify({ error: "Erro interno no Mestre Yoda IA.", detail: String(err) }), {
       status: 500,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
     });

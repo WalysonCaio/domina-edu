@@ -1,4 +1,4 @@
-const CACHE_NAME = 'domina-edu-v2-2-padawan';
+const CACHE_NAME = 'domina-edu-v2-3-1-recovery';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -4,24 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0d1b36" />
-  <title>DominaEdu — Academia Padawan • Reforço Escolar &amp; CPM-PE</title>
+  <title>DominaEdu — Academia Padawan • Preparatório CPM-PE</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- TELA DE LOGIN INICIAL (Estilo Jornada do Caçador — Responsável ou Aluno Padawan) -->
+  <!-- TELA DE LOGIN INICIAL -->
   <section class="loginGate" id="loginGate" aria-label="Acesso ao DominaEdu">
     <div class="loginShell">
       <div class="loginHeroArt">
         <div class="jediEmblem">⚔️</div>
         <h1>DominaEdu<br />Academia Padawan</h1>
         <div class="saberDivider"></div>
-        <p>Treinamento diário do 1º ao 9º ano e preparação rumo ao <strong>Colégio da Polícia Militar (CPM-PE)</strong>.</p>
+        <p>Reforço diário do 1º ao 9º ano e <strong>Preparatório CPM-PE</strong> com aulas, questões, flashcards e simulados.</p>
         <ul class="heroBullets">
           <li>✨ Evolua de <strong>Iniciado</strong> a <strong>Mestre Jedi CPM</strong></li>
           <li>📅 Rotina com horário por disciplina e revisão livre de anos anteriores</li>
-          <li>✖️ Arena da Tabuada, Simulado IAUPE, Catecismo, Leitura e Tutor IA</li>
+          <li>🟢 Ajuda passo a passo com o <strong>Mestre Yoda IA</strong></li>
         </ul>
       </div>
       <div class="loginFormPane" id="loginFormRoot"></div>
@@ -45,13 +45,13 @@
       </div>
 
       <div class="nav-section">Treinamento</div>
-      <button class="nav-btn active" data-view="rotina">📅 Missões &amp; Rotina</button>
-      <button class="nav-btn" data-view="trilhas">📚 Holocron 1º–9º Ano</button>
+      <button class="nav-btn active" data-view="rotina">📅 Hoje &amp; Rotina</button>
+      <button class="nav-btn" data-view="cpm">🎖️ Preparatório CPM-PE</button>
+      <button class="nav-btn" data-view="trilhas">📚 Trilhas 1º–9º Ano</button>
       <button class="nav-btn" data-view="tabuada">⚔️ Arena da Tabuada</button>
-      <button class="nav-btn" data-view="cpm">🎖️ Conselho CPM-PE</button>
       <button class="nav-btn" data-view="catecismo">✝️ Ensino Religioso</button>
       <button class="nav-btn" data-view="biblioteca">📖 Biblioteca &amp; Vídeos</button>
-      <button class="nav-btn" data-view="tutor">🤖 Mestre Tutor IA</button>
+      <button class="nav-btn" data-view="tutor">🟢 Mestre Yoda IA</button>
 
       <div class="nav-section">Perfil &amp; Família</div>
       <button class="nav-btn" data-view="perfil">🌟 Perfil Padawan</button>
@@ -83,9 +83,10 @@
 
   <nav class="bottom-nav" id="bottomNav" aria-label="Menu mobile" hidden>
     <button class="active" data-view="rotina"><span>📅</span>Hoje</button>
+    <button data-view="cpm"><span>🎖️</span>CPM-PE</button>
     <button data-view="trilhas"><span>📚</span>Trilhas</button>
     <button data-view="tabuada"><span>⚔️</span>Tabuada</button>
-    <button data-view="cpm"><span>🎖️</span>CPM</button>
+    <button data-view="tutor"><span>🟢</span>Yoda</button>
     <button data-view="perfil"><span>🌟</span>Perfil</button>
   </nav>
 
