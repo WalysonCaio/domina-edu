@@ -1,4 +1,4 @@
-const CACHE_NAME = 'domina-edu-v2-3-1-recovery';
+const CACHE_NAME = 'domina-edu-v2-4-full';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const CORE_ASSETS = [
   './icon.svg',
   './js/config.js',
   './js/supabase-client.js',
+  './js/catechism-data.js',
+  './js/library-subjects.js',
   './js/curriculum-data.js',
   './js/math-generator.js',
   './js/app.js'

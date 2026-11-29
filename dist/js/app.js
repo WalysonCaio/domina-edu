@@ -18,6 +18,9 @@
       localId: `stu-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       cloudId: null,
       studentName: name,
+      nickname: name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'padawan',
+      studentEmail: '',
+      studentPassword: '',
       avatar,
       photoDataUrl: '',
       currentGrade: grade,
@@ -56,6 +59,9 @@
       });
     }
     if (typeof stu.photoDataUrl !== 'string') stu.photoDataUrl = '';
+    if (!stu.nickname) stu.nickname = (stu.studentName || 'padawan').toLowerCase().replace(/[^a-z0-9]/g, '') || 'padawan';
+    if (typeof stu.studentEmail !== 'string') stu.studentEmail = '';
+    if (typeof stu.studentPassword !== 'string') stu.studentPassword = '';
     if (!stu.studyDaysMap) stu.studyDaysMap = {};
     if (!stu.cpmLessonsDone) stu.cpmLessonsDone = {};
     if (!stu.flashcardsMastered) stu.flashcardsMastered = {};
@@ -104,6 +110,13 @@
   let syncTimer = null;
 
   // Sub-estados do Preparatório CPM-PE
+  let guardianAuthMode = 'signin'; // 'signin' | 'signup'
+  let librarySubTab = 'assuntos'; // 'assuntos' | 'livros' | 'videos'
+  let libGradeFilter = 'Todos';
+  let libSubjFilter = 'Todas';
+  let libSearchQuery = '';
+  let catPartFilter = 'Todas';
+  let catShowPrayers = false;
   let cpmSubTab = 'aulas'; // 'aulas' | 'questoes' | 'flashcards' | 'simulado'
   let cpmFilterSubj = 'Todas';
   let cpmQuestionIdx = 0;
@@ -270,75 +283,116 @@
     const session = Cloud.getSession();
     const configured = Cloud.isConfigured();
 
+    let body = '';
+    if (loginTab === 'student') {
+      body = `
+        <h2 style="margin:0 0 6px;">Acesso do Aluno (Padawan)</h2>
+        <p style="margin:0 0 12px;color:#94a3b8;font-size:0.88rem;">Digite seu <strong>nickname</strong> (ou e-mail cadastrado pelo responsável) e sua senha para entrar.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input type="text" id="stuLoginUser" placeholder="Nickname ou e-mail do aluno (ex.: ${escapeHtml(family.students[0].nickname)})" />
+          <input type="password" id="stuLoginPass" placeholder="Senha do aluno (deixe vazio se ainda não definiu)" />
+          <button class="btn success" id="btnStuLoginSubmit">⚔️ Entrar como Padawan</button>
+        </div>
+        <div id="gateMsg" style="margin-top:10px;font-size:0.86rem;color:#fde047;"></div>
+        <p style="margin:12px 0 0;color:#94a3b8;font-size:0.82rem;">
+          Esqueceu a senha? Peça ao responsável para gerar uma nova no <strong>Painel do Responsável</strong>.
+        </p>
+      `;
+    } else if (recoverySession) {
+      body = `
+        <h2 style="margin:0 0 8px;">🔑 Definir Nova Senha</h2>
+        <p style="margin:0 0 10px;color:#94a3b8;font-size:0.86rem;">Digite sua nova senha de responsável (mínimo 6 caracteres).</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input type="password" id="gateNewPass" placeholder="Nova senha" />
+          <input type="password" id="gateNewPassConfirm" placeholder="Confirme a nova senha" />
+          <button class="btn success" id="btnSaveNewPass">Salvar Nova Senha</button>
+        </div>
+        <div id="gateMsg" style="margin-top:10px;font-size:0.86rem;color:#fde047;"></div>
+      `;
+    } else if (session && session.user) {
+      body = `
+        <h2 style="margin:0 0 6px;">Acesso do Responsável</h2>
+        <p style="margin:0 0 14px;color:#94a3b8;font-size:0.88rem;">Conectado na nuvem como <strong>${escapeHtml(session.user.email)}</strong>.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn success" id="btnEnterGuardianDirect">🛡️ Entrar no Painel do Responsável</button>
+          <button class="btn secondary" id="btnGateSignOut" style="color:#fff;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);">Trocar Conta / Sair</button>
+        </div>
+        <div id="gateMsg" style="margin-top:10px;font-size:0.86rem;color:#fde047;"></div>
+      `;
+    } else if (guardianAuthMode === 'signup') {
+      body = `
+        <h2 style="margin:0 0 6px;">Criar Conta do Responsável</h2>
+        <p style="margin:0 0 12px;color:#94a3b8;font-size:0.88rem;">A confirmação vai para o e-mail do responsável. Depois você cria e gerencia o perfil do aluno.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input type="text" id="gateGuardianName" placeholder="Nome completo do Responsável" />
+          <input type="email" id="gateEmail" placeholder="E-mail do Responsável" />
+          <input type="password" id="gatePassword" placeholder="Crie uma senha (mínimo 6 caracteres)" />
+          <button class="btn success" id="btnGateSignUp">Criar Conta</button>
+          <button class="btn secondary" id="btnSwitchToSignIn" style="color:#7dd3fc;background:transparent;border-color:rgba(56,189,248,0.3);">Já tenho conta → Entrar</button>
+        </div>
+        <div id="gateMsg" style="margin-top:10px;font-size:0.86rem;color:#fde047;"></div>
+      `;
+    } else {
+      body = `
+        <h2 style="margin:0 0 6px;">Entrar como Responsável</h2>
+        <p style="margin:0 0 12px;color:#94a3b8;font-size:0.88rem;">Use seu e-mail e senha para gerenciar a rotina, alunos e ativar o Mestre Yoda IA.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input type="email" id="gateEmail" placeholder="E-mail do Responsável" />
+          <input type="password" id="gatePassword" placeholder="Senha" />
+          <button class="btn" id="btnGateSignIn">Entrar</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn secondary" id="btnSwitchToSignUp" style="flex:1;color:#34d399;background:transparent;border-color:rgba(52,211,153,0.35);">Criar Conta</button>
+            <button class="btn secondary" id="btnForgotPass" style="flex:1;color:#7dd3fc;background:transparent;border-color:rgba(56,189,248,0.3);">🔑 Esqueci minha senha</button>
+          </div>
+          ${!configured ? '<small style="color:#fca5a5;">Configure SUPABASE_ANON_KEY em dist/js/config.js para ativar a nuvem.</small>' : ''}
+          <button class="btn secondary" id="btnEnterGuardianLocal" style="color:#cbd5e1;background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.16);margin-top:2px;">Entrar no Modo Local (sem nuvem)</button>
+        </div>
+        <div id="gateMsg" style="margin-top:10px;font-size:0.86rem;color:#fde047;"></div>
+      `;
+    }
+
     root.innerHTML = `
       <div class="loginTabs">
         <button class="loginTabBtn ${loginTab === 'student' ? 'active' : ''}" id="tabLoginStudent">✨ Sou Aluno (Padawan)</button>
         <button class="loginTabBtn ${loginTab === 'guardian' ? 'active' : ''}" id="tabLoginGuardian">🛡️ Sou Responsável</button>
       </div>
-
-      ${loginTab === 'student' ? `
-        <h2 style="margin:0 0 6px;">Escolha seu Perfil Padawan</h2>
-        <p style="margin:0 0 14px;color:#94a3b8;font-size:0.9rem;">Toque no seu cartão para iniciar o treinamento de hoje.</p>
-        <div>
-          ${family.students.map((s) => {
-            const rank = getRank(s.xp);
-            return `
-              <button class="padawanPickCard" data-login-student="${s.localId}">
-                ${renderAvatarHtml(s, 'md')}
-                <div>
-                  <strong style="font-size:1.02rem;display:block;">${escapeHtml(s.studentName)}</strong>
-                  <small style="color:#cbd5e1;">${s.currentGrade}º Ano • ${rank.badge} ${rank.name} • ⭐ ${s.xp} XP</small>
-                </div>
-              </button>
-            `;
-          }).join('')}
-        </div>
-        <p style="margin:12px 0 0;color:#94a3b8;font-size:0.84rem;">Para criar perfis ou ajustar horários, entre em <strong>Sou Responsável</strong>.</p>
-      ` : `
-        <h2 style="margin:0 0 6px;">Acesso do Responsável</h2>
-        <p style="margin:0 0 12px;color:#94a3b8;font-size:0.88rem;">
-          ${session && session.user
-            ? `Conectado na nuvem como <strong>${escapeHtml(session.user.email)}</strong>.`
-            : 'Entre com sua conta Supabase para sincronizar perfis e ativar o Mestre Yoda IA.'}
-        </p>
-        ${recoverySession ? `
-          <h3 style="margin:0 0 8px;">🔑 Definir Nova Senha</h3>
-          <p style="margin:0 0 10px;color:#94a3b8;font-size:0.86rem;">Digite sua nova senha de responsável (mínimo 6 caracteres).</p>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <input type="password" id="gateNewPass" placeholder="Nova senha" />
-            <input type="password" id="gateNewPassConfirm" placeholder="Confirme a nova senha" />
-            <button class="btn success" id="btnSaveNewPass">Salvar Nova Senha</button>
-          </div>
-        ` : session && session.user ? `
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <button class="btn success" id="btnEnterGuardianDirect">🛡️ Entrar no Painel do Responsável</button>
-            <button class="btn secondary" id="btnGateSignOut" style="color:#fff;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);">Trocar Conta / Sair</button>
-          </div>
-        ` : `
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <input type="text" id="gateGuardianName" placeholder="Nome do Responsável (para cadastro)" />
-            <input type="email" id="gateEmail" placeholder="E-mail do Responsável" />
-            <input type="password" id="gatePassword" placeholder="Senha (mínimo 6 caracteres)" />
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn" id="btnGateSignIn" style="flex:1;">Entrar</button>
-              <button class="btn success" id="btnGateSignUp" style="flex:1;">Criar Conta</button>
-            </div>
-            ${!configured ? '<small style="color:#fca5a5;">Configure SUPABASE_ANON_KEY em dist/js/config.js para ativar a nuvem.</small>' : ''}
-            <button class="btn secondary" id="btnForgotPass" style="color:#7dd3fc;background:transparent;border-color:rgba(56,189,248,0.3);">🔑 Esqueci minha senha</button>
-            <button class="btn secondary" id="btnEnterGuardianLocal" style="color:#cbd5e1;background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.16);margin-top:2px;">Entrar no Modo Local (sem nuvem)</button>
-          </div>
-        `}
-        <div id="gateMsg" style="margin-top:10px;font-size:0.86rem;color:#fde047;"></div>
-      `}
+      ${body}
     `;
 
+    const setGateMsg = (m) => { const el = document.getElementById('gateMsg'); if (el) el.textContent = m; };
     document.getElementById('tabLoginStudent').onclick = () => { loginTab = 'student'; renderLoginGate(); };
     document.getElementById('tabLoginGuardian').onclick = () => { loginTab = 'guardian'; renderLoginGate(); };
-    document.querySelectorAll('[data-login-student]').forEach((btn) => {
-      btn.onclick = () => { family.activeStudentId = btn.getAttribute('data-login-student'); selectedGrade = getStudent().currentGrade; saveFamily(false); enterApp('student', 'rotina'); };
-    });
 
-    const setGateMsg = (m) => { const el = document.getElementById('gateMsg'); if (el) el.textContent = m; };
+    // Login do Aluno por Nickname ou E-mail + Senha
+    const btnStuLogin = document.getElementById('btnStuLoginSubmit');
+    if (btnStuLogin) {
+      const doStuLogin = () => {
+        const rawUser = (document.getElementById('stuLoginUser').value || '').trim().toLowerCase();
+        const rawPass = (document.getElementById('stuLoginPass').value || '').trim();
+        if (!rawUser) return setGateMsg('Digite seu nickname ou e-mail cadastrado pelo responsável.');
+        const match = family.students.find((s) =>
+          (s.nickname && s.nickname.toLowerCase() === rawUser) ||
+          (s.studentEmail && s.studentEmail.toLowerCase() === rawUser) ||
+          (s.studentName && s.studentName.toLowerCase() === rawUser)
+        );
+        if (!match) return setGateMsg('Aluno não encontrado neste dispositivo. Verifique o nickname ou peça ao responsável para cadastrar.');
+        if (match.studentPassword && match.studentPassword !== rawPass) {
+          return setGateMsg('Senha incorreta. Se esqueceu, peça ao responsável para gerar uma nova no Painel do Responsável.');
+        }
+        family.activeStudentId = match.localId;
+        selectedGrade = match.currentGrade;
+        saveFamily(false);
+        enterApp('student', 'rotina');
+      };
+      btnStuLogin.onclick = doStuLogin;
+      document.getElementById('stuLoginPass').onkeydown = (e) => { if (e.key === 'Enter') doStuLogin(); };
+    }
+
+    const btnToUp = document.getElementById('btnSwitchToSignUp');
+    if (btnToUp) btnToUp.onclick = () => { guardianAuthMode = 'signup'; renderLoginGate(); };
+    const btnToIn = document.getElementById('btnSwitchToSignIn');
+    if (btnToIn) btnToIn.onclick = () => { guardianAuthMode = 'signin'; renderLoginGate(); };
+
     const btnDirect = document.getElementById('btnEnterGuardianDirect');
     if (btnDirect) btnDirect.onclick = async () => { await pullStudentsFromCloud(); enterApp('guardian', 'responsavel'); };
     const btnGateSignOut = document.getElementById('btnGateSignOut');
@@ -357,18 +411,27 @@
     };
     const btnUp = document.getElementById('btnGateSignUp');
     if (btnUp) btnUp.onclick = async () => {
-      const email = document.getElementById('gateEmail').value.trim(), pass = document.getElementById('gatePassword').value, name = document.getElementById('gateGuardianName').value.trim();
+      const name = document.getElementById('gateGuardianName').value.trim();
+      const email = document.getElementById('gateEmail').value.trim();
+      const pass = document.getElementById('gatePassword').value;
+      if (!name) return setGateMsg('Informe o nome do responsável.');
       if (!email || pass.length < 6) return setGateMsg('Informe um e-mail válido e senha com 6+ caracteres.');
       setGateMsg('Criando conta do responsável...');
       const res = await Cloud.signUp(email, pass, name);
       if (res.error) return setGateMsg(res.error);
-      if (res.needsEmailConfirm) return setGateMsg('Conta criada! Confirme o e-mail enviado pelo Supabase e depois clique em Entrar.');
+      if (res.needsEmailConfirm) {
+        guardianAuthMode = 'signin';
+        renderLoginGate();
+        const el = document.getElementById('gateMsg');
+        if (el) el.textContent = '✅ Conta criada! Confirme o e-mail enviado para o responsável e clique em Entrar.';
+        return;
+      }
       await pullStudentsFromCloud(); enterApp('guardian', 'responsavel');
     };
     const btnForgot = document.getElementById('btnForgotPass');
     if (btnForgot) btnForgot.onclick = async () => {
       const email = document.getElementById('gateEmail').value.trim();
-      if (!email) return setGateMsg('Digite seu e-mail no campo acima e clique novamente em "Esqueci minha senha".');
+      if (!email) return setGateMsg('Digite seu e-mail acima e clique novamente em "Esqueci minha senha".');
       setGateMsg('Enviando link de recuperação...');
       const res = await Cloud.requestPasswordReset(email);
       if (res.error) return setGateMsg(res.error);
@@ -376,15 +439,14 @@
     };
     const btnSaveNewPass = document.getElementById('btnSaveNewPass');
     if (btnSaveNewPass) btnSaveNewPass.onclick = async () => {
-      const p1 = document.getElementById('gateNewPass').value;
-      const p2 = document.getElementById('gateNewPassConfirm').value;
+      const p1 = document.getElementById('gateNewPass').value, p2 = document.getElementById('gateNewPassConfirm').value;
       if (p1.length < 6) return setGateMsg('A nova senha deve ter pelo menos 6 caracteres.');
       if (p1 !== p2) return setGateMsg('As duas senhas não conferem.');
       setGateMsg('Atualizando senha...');
       const res = await Cloud.updatePassword(recoverySession.access_token, p1);
       if (res.error) return setGateMsg(res.error);
       recoverySession = null;
-      alert('✅ Senha alterada com sucesso! Agora faça login com sua nova senha.');
+      alert('✅ Senha alterada com sucesso! Faça login com sua nova senha.');
       renderLoginGate();
     };
   }
@@ -751,6 +813,15 @@
         <div class="kpi-tile"><strong>${medalsCount}</strong><small>Medalhas Tabuada</small></div>
       </div>
       <div class="card">
+        <h3>🎮 Meu Nickname &amp; Minha Senha de Acesso</h3>
+        <p class="muted">Escolha seu nickname estilo jogo e sua senha para entrar na tela de Aluno.</p>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div><label><strong>Nickname (usuário)</strong></label><input type="text" id="selfNickname" value="${escapeHtml(stu.nickname || '')}" placeholder="ex.: padawan_star" /></div>
+          <div><label><strong>Minha Senha</strong></label><input type="password" id="selfPassword" value="${escapeHtml(stu.studentPassword || '')}" placeholder="Digite uma senha fácil de lembrar" /></div>
+        </div>
+        <button class="btn sm success" id="btnSaveSelfCreds">Salvar Nickname e Senha</button>
+      </div>
+      <div class="card">
         <h3>📊 Desempenho por Disciplina</h3>
         ${subjStats.map((st) => `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:700;margin-bottom:4px;"><span>${escapeHtml(st.subj)}</span><span>${st.avg}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${st.avg}%"></div></div></div>`).join('')}
       </div>
@@ -852,9 +923,53 @@
 
   function renderCatecismo() {
     const stu = getStudent();
+    const Cat = window.DominaCatechism || { PARTS: ['Todas'], LESSONS: Data.CATECHISM_LESSONS, PRAYERS: [] };
+    const doneCount = Object.keys(stu.catechismDone || {}).length;
+    const lessons = Cat.LESSONS.filter((l) => catPartFilter === 'Todas' || l.part === catPartFilter);
     return `
-      <div class="card"><h2>✝️ Ensino Religioso — Catecismo da Igreja Católica</h2><p class="muted">Baseado no Compêndio oficial do Catecismo (Vatican.va).</p></div>
-      ${Data.CATECHISM_LESSONS.map((l) => `<div class="card"><div style="display:flex;justify-content:space-between;"><small style="font-weight:700;color:var(--purple);">${escapeHtml(l.part)} • nº ${l.num}</small>${stu.catechismDone[l.id] ? '<span class="badge-rank">✓ Concluída</span>' : ''}</div><h3 style="margin:6px 0;">${escapeHtml(l.question)}</h3><p><strong>Em linguagem simples:</strong> ${escapeHtml(l.kidText)}</p><p class="muted">🙏 ${escapeHtml(l.prayer)}</p><strong>Quiz:</strong> ${escapeHtml(l.quiz.stem)}<div style="margin-top:8px;">${l.quiz.options.map((opt, idx) => `<button class="option-btn" data-cat-quiz="${l.id}:${idx}">${String.fromCharCode(65 + idx)}) ${escapeHtml(opt)}</button>`).join('')}</div></div>`).join('')}
+      <div class="card">
+        <h2>✝️ Ensino Religioso — Compêndio do Catecismo da Igreja Católica</h2>
+        <p class="muted">Trilha completa nas 4 Partes oficiais do Compêndio (Vatican.va) em linguagem acessível para o Ensino Fundamental.</p>
+        <div style="margin:10px 0;">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-bottom:4px;">
+            <span>Lições concluídas</span><span>${doneCount}/${Cat.LESSONS.length}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((doneCount / Cat.LESSONS.length) * 100)}%"></div></div>
+        </div>
+        <div class="subtabs" style="margin:12px 0 0;">
+          <button class="subtab-btn ${!catShowPrayers ? 'active' : ''}" id="btnCatLessonsTab">📖 Lições do Catecismo</button>
+          <button class="subtab-btn ${catShowPrayers ? 'active' : ''}" id="btnCatPrayersTab">🙏 Caderno de Orações Comuns</button>
+        </div>
+      </div>
+
+      ${catShowPrayers ? `
+        <div class="grid-2">
+          ${Cat.PRAYERS.map((p) => `
+            <div class="card" style="margin:0;">
+              <h3>🙏 ${escapeHtml(p.title)}</h3>
+              <p style="line-height:1.7;">${escapeHtml(p.text)}</p>
+            </div>
+          `).join('')}
+        </div>
+      ` : `
+        <div class="grade-pills">
+          ${Cat.PARTS.map((pt) => `<button class="grade-pill ${catPartFilter === pt ? 'active' : ''}" data-cat-part="${escapeHtml(pt)}">${escapeHtml(pt)}</button>`).join('')}
+        </div>
+        ${lessons.map((l) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <small style="font-weight:700;color:var(--purple);">${escapeHtml(l.part)} • Compêndio nº ${l.num}</small>
+              ${stu.catechismDone[l.id] ? '<span class="badge-rank">✓ Concluída</span>' : ''}
+            </div>
+            <h3 style="margin:6px 0;">${escapeHtml(l.question)}</h3>
+            <p><strong>Em linguagem simples:</strong> ${escapeHtml(l.kidText)}</p>
+            <details style="margin:6px 0;"><summary style="cursor:pointer;font-size:0.86rem;color:var(--muted);">Ver resumo oficial do Compêndio</summary><p class="muted" style="margin-top:6px;">${escapeHtml(l.official)}</p></details>
+            <p style="background:var(--surface-soft);padding:9px 12px;border-radius:10px;font-size:0.9rem;">🙏 ${escapeHtml(l.prayer)}</p>
+            <strong>Quiz:</strong> ${escapeHtml(l.quiz.stem)}
+            <div style="margin-top:8px;">${l.quiz.options.map((opt, idx) => `<button class="option-btn" data-cat-quiz="${l.id}:${idx}">${String.fromCharCode(65 + idx)}) ${escapeHtml(opt)}</button>`).join('')}</div>
+          </div>
+        `).join('')}
+      `}
     `;
   }
 
@@ -864,10 +979,86 @@
       const book = activeReader.book;
       return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><button class="btn sm secondary" id="btnCloseReader">← Voltar</button><strong>${escapeHtml(book.title)}</strong><span class="metric-chip">Pág. ${activeReader.page + 1}/${book.pages.length}</span></div><div class="reader-page">${escapeHtml(book.pages[activeReader.page] || '')}</div><div style="display:flex;justify-content:space-between;"><button class="btn secondary" id="btnReaderPrev" ${activeReader.page === 0 ? 'disabled' : ''}>← Anterior</button>${activeReader.page < book.pages.length - 1 ? '<button class="btn" id="btnReaderNext">Próxima →</button>' : '<button class="btn success" id="btnReaderFinish">⭐ Concluir (+30 XP)</button>'}</div></div>`;
     }
+
+    const Lib = window.DominaSubjectsLibrary || { TOPICS: [] };
     const allBooks = [...Data.LIBRARY_ITEMS, ...(stu.customBooks || [])];
+    let body = '';
+
+    if (librarySubTab === 'assuntos') {
+      const qLower = libSearchQuery.trim().toLowerCase();
+      const filtered = Lib.TOPICS.filter((t) => {
+        if (libGradeFilter !== 'Todos' && t.grade !== Number(libGradeFilter)) return false;
+        if (libSubjFilter !== 'Todas' && t.subject !== libSubjFilter) return false;
+        if (qLower && !(t.title.toLowerCase().includes(qLower) || t.body.toLowerCase().includes(qLower) || t.subject.toLowerCase().includes(qLower))) return false;
+        return true;
+      });
+      body = `
+        <div class="card">
+          <div class="grid-3" style="margin-bottom:10px;">
+            <input type="text" id="libSearchInput" value="${escapeHtml(libSearchQuery)}" placeholder="🔍 Buscar assunto (ex.: fração, crase, Caatinga)..." />
+            <select id="libGradeSel">
+              <option value="Todos" ${libGradeFilter === 'Todos' ? 'selected' : ''}>Todos os anos (1º ao 9º)</option>
+              ${[1,2,3,4,5,6,7,8,9].map((g) => `<option value="${g}" ${String(libGradeFilter) === String(g) ? 'selected' : ''}>${g}º Ano</option>`).join('')}
+            </select>
+            <select id="libSubjSel">
+              ${['Todas', 'Português', 'Matemática', 'Ciências', 'História', 'Geografia', 'Inglês'].map((s) => `<option value="${s}" ${libSubjFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <small class="muted">Mostrando ${filtered.length} de ${Lib.TOPICS.length} fichas escolares disponíveis.</small>
+        </div>
+        ${filtered.map((t) => `
+          <div class="card">
+            <span class="action-tag">${t.grade}º Ano • ${escapeHtml(t.subject)}</span>
+            <h3 style="margin:4px 0 8px;">${escapeHtml(t.title)}</h3>
+            <p>${escapeHtml(t.body)}</p>
+            <div class="pegadinha-box"><strong>💡 Dica para guardar na memória:</strong> ${escapeHtml(t.tip)}</div>
+            <button class="btn sm secondary" data-ask-yoda="Mestre Yoda, me dê um exemplo extra sobre '${t.title}' (${t.grade}º ano).">🟢 Pedir exemplo ao Mestre Yoda</button>
+          </div>
+        `).join('')}
+      `;
+    } else if (librarySubTab === 'livros') {
+      body = `
+        <div class="card">
+          <h3>📖 Livros, Fábulas &amp; HQs Educativas</h3>
+          <div class="grid-3" style="margin-top:12px;">
+            ${allBooks.map((b) => `<div class="skill-card"><div><small style="font-weight:700;color:var(--primary);">${escapeHtml(b.type)} • ${escapeHtml(b.grade)}</small><h3 style="margin:6px 0;">${escapeHtml(b.title)}</h3><p class="muted" style="margin:0;">${escapeHtml(b.author)}</p></div><button class="btn sm" data-open-book="${b.id}">📖 Ler Agora</button></div>`).join('')}
+          </div>
+        </div>
+      `;
+    } else {
+      body = `
+        <div class="card">
+          <h3>🎬 Sala de Vídeo &amp; Playlists do YouTube (Sem Distrações)</h3>
+          <p class="muted">O responsável pode colar tanto links de <strong>vídeos individuais</strong> quanto de <strong>playlists inteiras</strong> no Painel do Responsável!</p>
+          <div class="grid-2" style="margin-top:12px;">
+            ${stu.videos.map((v) => {
+              const embedSrc = v.playlistId
+                ? `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(v.playlistId)}&rel=0`
+                : (v.youtubeId ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtubeId)}?rel=0` : '');
+              return `
+                <div class="card" style="margin:0;">
+                  <span class="action-tag">${v.playlistId ? '📑 Playlist YouTube' : '▶️ Vídeo'} • ${escapeHtml(v.subject)}</span>
+                  <strong style="display:block;margin-bottom:6px;">${escapeHtml(v.title)}</strong>
+                  ${embedSrc ? `<div class="video-frame"><iframe src="${embedSrc}" allowfullscreen loading="lazy" title="${escapeHtml(v.title)}"></iframe></div>` : `<p class="muted">${escapeHtml(v.note || '')}</p>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     return `
-      <div class="card"><h2>📖 Biblioteca de Leitura (Livros &amp; HQs)</h2><div class="grid-3" style="margin-top:12px;">${allBooks.map((b) => `<div class="skill-card"><div><small style="font-weight:700;color:var(--primary);">${escapeHtml(b.type)} • ${escapeHtml(b.grade)}</small><h3 style="margin:6px 0;">${escapeHtml(b.title)}</h3><p class="muted" style="margin:0;">${escapeHtml(b.author)}</p></div><button class="btn sm" data-open-book="${b.id}">📖 Ler Agora</button></div>`).join('')}</div></div>
-      <div class="card"><h2>🎬 Sala de Vídeo Curada (YouTube Interno)</h2><div class="grid-2" style="margin-top:12px;">${stu.videos.map((v) => `<div class="card" style="margin:0;"><strong>${escapeHtml(v.title)}</strong><div class="muted" style="margin-bottom:8px;">${escapeHtml(v.subject)} • ${v.grade}º Ano</div>${v.youtubeId ? `<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtubeId)}?rel=0" allowfullscreen loading="lazy" title="${escapeHtml(v.title)}"></iframe></div>` : `<p class="muted">${escapeHtml(v.note || '')}</p>`}</div>`).join('')}</div></div>
+      <div class="card" style="margin-bottom:14px;">
+        <h2>📖 Biblioteca Escolar, Leitura &amp; Vídeos</h2>
+        <p class="muted">Todo o conteúdo escolar do 1º ao 9º ano, livros/HQs e playlists de aulas dentro do próprio DominaEdu.</p>
+      </div>
+      <div class="subtabs">
+        <button class="subtab-btn ${librarySubTab === 'assuntos' ? 'active' : ''}" data-lib-tab="assuntos">📚 Assuntos Escolares (1º–9º)</button>
+        <button class="subtab-btn ${librarySubTab === 'livros' ? 'active' : ''}" data-lib-tab="livros">📖 Livros &amp; HQs</button>
+        <button class="subtab-btn ${librarySubTab === 'videos' ? 'active' : ''}" data-lib-tab="videos">🎬 Vídeos &amp; Playlists</button>
+      </div>
+      ${body}
     `;
   }
 
@@ -904,22 +1095,42 @@
       <div class="grid-2">
         <div class="card">
           <h3>➕ Criar / Gerenciar Perfis de Alunos</h3>
-          <input type="text" id="newStuName" placeholder="Nome do novo aluno" style="margin-bottom:8px;" />
-          <div class="grid-2" style="margin-bottom:8px;"><input type="number" id="newStuGrade" min="1" max="9" value="4" /><select id="newStuAvatar">${Data.AVATARS.map((av) => `<option value="${av}">${av}</option>`).join('')}</select></div>
+          <input type="text" id="newStuName" placeholder="Nome do aluno" style="margin-bottom:8px;" />
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input type="text" id="newStuNick" placeholder="Nickname de jogo (ex.: padawan_ana)" />
+            <input type="text" id="newStuPass" placeholder="Senha inicial do aluno" />
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input type="number" id="newStuGrade" min="1" max="9" value="4" placeholder="Ano atual" />
+            <select id="newStuAvatar">${Data.AVATARS.map((av) => `<option value="${av}">${av}</option>`).join('')}</select>
+          </div>
           <button class="btn sm" id="btnCreateStudent">+ Criar Perfil Padawan</button>
-          <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;">
-            ${family.students.map((s) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid var(--border);border-radius:10px;"><span style="display:flex;align-items:center;gap:8px;">${renderAvatarHtml(s)} <strong>${escapeHtml(s.studentName)}</strong> (${s.currentGrade}º)</span><div style="display:flex;gap:6px;"><button class="btn sm secondary" data-pick-student="${s.localId}">Usar</button>${family.students.length > 1 ? `<button class="btn sm danger" data-del-student="${s.localId}">Excluir</button>` : ''}</div></div>`).join('')}
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+            ${family.students.map((s) => `
+              <div style="padding:10px;border:1px solid var(--border);border-radius:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <span style="display:flex;align-items:center;gap:8px;">${renderAvatarHtml(s)} <strong>${escapeHtml(s.studentName)}</strong> (${s.currentGrade}º)</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn sm secondary" data-pick-student="${s.localId}">Usar</button>
+                    <button class="btn sm warning" data-reset-stu-pass="${s.localId}">🎲 Nova Senha</button>
+                    ${family.students.length > 1 ? `<button class="btn sm danger" data-del-student="${s.localId}">Excluir</button>` : ''}
+                  </div>
+                </div>
+                <small class="muted" style="display:block;margin-top:4px;">Nickname: <strong>${escapeHtml(s.nickname)}</strong> • Senha atual: <code>${escapeHtml(s.studentPassword || 'sem senha')}</code></small>
+              </div>
+            `).join('')}
           </div>
         </div>
         <div class="card">
           <h3>🔑 PIN Opcional do Responsável</h3>
           <p class="muted">Status: <strong>${family.guardianPin ? 'PIN ativo' : 'Sem PIN'}</strong></p>
           <div style="display:flex;gap:8px;margin-bottom:12px;"><input type="password" id="newPinInput" placeholder="Novo PIN (ou vazio para remover)" /><button class="btn sm" id="btnChangePin">Salvar</button></div>
-          <h3>🎬 Cadastrar Vídeo do YouTube</h3>
-          <input type="text" id="vidTitle" placeholder="Título da aula" style="margin-bottom:8px;" />
-          <input type="text" id="vidSubject" placeholder="Matéria" style="margin-bottom:8px;" />
-          <input type="text" id="vidUrl" placeholder="Link do YouTube ou ID" style="margin-bottom:8px;" />
-          <button class="btn sm" id="btnAddVideo">+ Adicionar Vídeo</button>
+          <h3>🎬 Cadastrar Vídeo ou Playlist do YouTube</h3>
+          <p class="muted" style="margin-top:0;">Aceita link de <strong>vídeo único</strong> ou de <strong>playlist inteira</strong> (<code>?list=PL...</code>).</p>
+          <input type="text" id="vidTitle" placeholder="Título da aula ou playlist" style="margin-bottom:8px;" />
+          <input type="text" id="vidSubject" placeholder="Matéria (ex.: Matemática)" style="margin-bottom:8px;" />
+          <input type="text" id="vidUrl" placeholder="Cole o link do vídeo ou da playlist do YouTube" style="margin-bottom:8px;" />
+          <button class="btn sm" id="btnAddVideo">+ Adicionar Vídeo / Playlist</button>
         </div>
       </div>
       <div class="card">
@@ -931,10 +1142,14 @@
     `;
   }
 
-  function extractYoutubeId(input) {
+  function extractYoutubeSource(input) {
     const clean = String(input || '').trim();
-    const match = clean.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
-    return match ? match[1] : (clean.length === 11 ? clean : '');
+    const listMatch = clean.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
+    if (listMatch) return { playlistId: listMatch[1], youtubeId: '' };
+    const vidMatch = clean.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    if (vidMatch) return { playlistId: '', youtubeId: vidMatch[1] };
+    if (/^[A-Za-z0-9_-]{11}$/.test(clean)) return { playlistId: '', youtubeId: clean };
+    return null;
   }
 
   async function handleTutorSend(prefill) {
@@ -1113,15 +1328,47 @@
     };
     const btnCloseSimulado = document.getElementById('btnCloseSimulado'); if (btnCloseSimulado) btnCloseSimulado.onclick = () => { activeSimulado = null; render(); };
 
-    // Catecismo, Biblioteca, Tutor, Responsável
+    // Catecismo completo (4 partes + Orações)
+    const btnCatL = document.getElementById('btnCatLessonsTab');
+    if (btnCatL) btnCatL.onclick = () => { catShowPrayers = false; render(); };
+    const btnCatP = document.getElementById('btnCatPrayersTab');
+    if (btnCatP) btnCatP.onclick = () => { catShowPrayers = true; render(); };
+    document.querySelectorAll('[data-cat-part]').forEach((btn) => {
+      btn.onclick = () => { catPartFilter = btn.getAttribute('data-cat-part'); render(); };
+    });
     document.querySelectorAll('[data-cat-quiz]').forEach((btn) => {
       btn.onclick = () => {
         const [id, idx] = btn.getAttribute('data-cat-quiz').split(':');
-        const l = Data.CATECHISM_LESSONS.find((x) => x.id === id);
+        const allCat = (window.DominaCatechism && window.DominaCatechism.LESSONS) || Data.CATECHISM_LESSONS;
+        const l = allCat.find((x) => x.id === id);
         if (l && Number(idx) === l.quiz.correctIndex) { stu.catechismDone[id] = true; addXp(25); alert('Muito bem! +25 XP.'); saveFamily(true); render(); }
         else alert('Releia a explicação e tente de novo.');
       };
     });
+
+    // Biblioteca tabs e filtros
+    document.querySelectorAll('[data-lib-tab]').forEach((btn) => {
+      btn.onclick = () => { librarySubTab = btn.getAttribute('data-lib-tab'); render(); };
+    });
+    const libSearch = document.getElementById('libSearchInput');
+    if (libSearch) libSearch.oninput = (e) => { libSearchQuery = e.target.value; render(); document.getElementById('libSearchInput')?.focus(); };
+    const libGradeSel = document.getElementById('libGradeSel');
+    if (libGradeSel) libGradeSel.onchange = (e) => { libGradeFilter = e.target.value; render(); };
+    const libSubjSel = document.getElementById('libSubjSel');
+    if (libSubjSel) libSubjSel.onchange = (e) => { libSubjFilter = e.target.value; render(); };
+
+    // Salvar Nickname e Senha pelo próprio aluno no Perfil Padawan
+    const btnSelfCreds = document.getElementById('btnSaveSelfCreds');
+    if (btnSelfCreds) btnSelfCreds.onclick = () => {
+      const nk = document.getElementById('selfNickname').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+      const pw = document.getElementById('selfPassword').value.trim();
+      if (!nk) return alert('Escolha um nickname válido (letras ou números).');
+      stu.nickname = nk;
+      stu.studentPassword = pw;
+      saveFamily(true);
+      alert('✅ Nickname e senha atualizados!');
+      render();
+    };
     document.querySelectorAll('[data-open-book]').forEach((btn) => {
       btn.onclick = () => { const b = [...Data.LIBRARY_ITEMS, ...(stu.customBooks || [])].find((x) => x.id === btn.getAttribute('data-open-book')); if (b) { activeReader = { book: b, page: 0 }; render(); } };
     });
@@ -1146,11 +1393,29 @@
     };
     const btnCreateStudent = document.getElementById('btnCreateStudent');
     if (btnCreateStudent) btnCreateStudent.onclick = () => {
-      const name = document.getElementById('newStuName').value.trim(), grade = Math.max(1, Math.min(9, Number(document.getElementById('newStuGrade').value) || 4)), avatar = document.getElementById('newStuAvatar').value || '⚔️';
+      const name = document.getElementById('newStuName').value.trim();
+      const nick = (document.getElementById('newStuNick').value.trim() || name).toLowerCase().replace(/[^a-z0-9._-]/g, '') || 'padawan';
+      const pass = document.getElementById('newStuPass').value.trim();
+      const grade = Math.max(1, Math.min(9, Number(document.getElementById('newStuGrade').value) || 4));
+      const avatar = document.getElementById('newStuAvatar').value || '⚔️';
       if (!name) return alert('Informe o nome do aluno.');
       const novo = makeStudent(name, grade, avatar);
-      family.students.push(novo); family.activeStudentId = novo.localId; selectedGrade = novo.currentGrade; saveFamily(true); alert(`Perfil "${name}" criado!`); render();
+      novo.nickname = nick;
+      novo.studentPassword = pass;
+      family.students.push(novo); family.activeStudentId = novo.localId; selectedGrade = novo.currentGrade; saveFamily(true);
+      alert(`Perfil "${name}" criado! Nickname: ${nick}`); render();
     };
+    document.querySelectorAll('[data-reset-stu-pass]').forEach((btn) => {
+      btn.onclick = () => {
+        const target = family.students.find((s) => s.localId === btn.getAttribute('data-reset-stu-pass'));
+        if (!target) return;
+        const generated = 'jedi' + Math.floor(1000 + Math.random() * 9000);
+        target.studentPassword = generated;
+        saveFamily(true);
+        alert(`Nova senha gerada para ${target.studentName} (${target.nickname}): ${generated}`);
+        render();
+      };
+    });
     document.querySelectorAll('[data-pick-student]').forEach((btn) => { btn.onclick = () => { family.activeStudentId = btn.getAttribute('data-pick-student'); selectedGrade = getStudent().currentGrade; saveFamily(false); render(); }; });
     document.querySelectorAll('[data-del-student]').forEach((btn) => {
       btn.onclick = async () => {
@@ -1167,9 +1432,14 @@
     if (btnChangePin) btnChangePin.onclick = () => { family.guardianPin = document.getElementById('newPinInput').value.trim(); saveFamily(false); alert(family.guardianPin ? 'PIN salvo!' : 'PIN removido.'); render(); };
     const btnAddVideo = document.getElementById('btnAddVideo');
     if (btnAddVideo) btnAddVideo.onclick = () => {
-      const title = document.getElementById('vidTitle').value.trim(), subject = document.getElementById('vidSubject').value.trim() || 'Reforço', ytId = extractYoutubeId(document.getElementById('vidUrl').value);
-      if (!title || !ytId) return alert('Informe título e link/ID do YouTube.');
-      stu.videos.unshift({ id: `vid-${Date.now()}`, title, subject, grade: stu.currentGrade, youtubeId: ytId }); saveFamily(true); alert('Vídeo adicionado!'); render();
+      const title = document.getElementById('vidTitle').value.trim();
+      const subject = document.getElementById('vidSubject').value.trim() || 'Reforço';
+      const parsed = extractYoutubeSource(document.getElementById('vidUrl').value);
+      if (!title || !parsed) return alert('Informe um título e um link válido de vídeo ou playlist do YouTube.');
+      stu.videos.unshift({ id: `vid-${Date.now()}`, title, subject, grade: stu.currentGrade, youtubeId: parsed.youtubeId, playlistId: parsed.playlistId });
+      saveFamily(true);
+      alert(parsed.playlistId ? '📑 Playlist do YouTube adicionada!' : '▶️ Vídeo adicionado!');
+      render();
     };
     const btnAddRoutine = document.getElementById('btnAddRoutine');
     if (btnAddRoutine) btnAddRoutine.onclick = () => {
